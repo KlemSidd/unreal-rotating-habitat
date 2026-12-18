@@ -24,7 +24,7 @@ jobs:
     name: Checks (no engine)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v5
         with:
@@ -83,7 +83,7 @@ jobs:
       # Override the image per version with repository variables UE_IMAGE_5_8 / UE_IMAGE_5_9.
       IMAGE: ${{ matrix.ue == '5.8' && (vars.UE_IMAGE_5_8 || 'ghcr.io/epicgames/unreal-engine:dev-slim-5.8') || (vars.UE_IMAGE_5_9 || 'ghcr.io/epicgames/unreal-engine:dev-slim-5.9') }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Free disk space for the engine image
         run: |
