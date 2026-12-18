@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "RotatingHabitatFrame.h"
 #include "RotatingHabitat.generated.h"
 
 class URotatingHabitatShapeComponent;
@@ -161,6 +162,9 @@ public:
 	/** Place something laid out on the unrolled floor (location, rotation, scale) onto the curved floor. Unrolled Z up becomes local up. */
 	UFUNCTION(BlueprintPure, Category = "Rotating Habitat")
 	FTransform UnrolledTransformToWorld(const FTransform& UnrolledTransform) const;
+
+	/** Everything gravity needs from this habitat now, as plain numbers that are safe to read on the physics thread. */
+	FRotatingHabitatFrame GetFrame() const;
 
 	/** The habitat's frame without scale: on the axis, X along the axis. */
 	UFUNCTION(BlueprintPure, Category = "Rotating Habitat")

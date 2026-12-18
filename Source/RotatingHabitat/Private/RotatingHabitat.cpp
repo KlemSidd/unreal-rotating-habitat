@@ -6,6 +6,7 @@
 #include "Components/PrimitiveComponent.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
+#include "RotatingHabitatOwnGravity.h"
 #include "RotatingHabitatPhysicsComponent.h"
 #include "RotatingHabitatShapeComponent.h"
 #include "RotatingHabitatSubsystem.h"
@@ -110,54 +111,51 @@ FVector ARotatingHabitat::GetSpinVector() const
 	return GetAxisDirection() * (bReverseSpin ? -Omega : Omega);
 }
 
+FRotatingHabitatFrame ARotatingHabitat::GetFrame() const
+{
+	FRotatingHabitatFrame Frame;
+	Frame.bValid = true;
+	Frame.Origin = GetActorLocation();
+	Frame.Axis = GetAxisDirection();
+	Frame.Spin = GetSpinVector();
+	Frame.Velocity = GetVelocity();
+	Frame.FloorRadius = FloorRadius;
+	Frame.OuterRadius = FloorRadius + BelowFloorDepth;
+	Frame.CoreRadius = CoreRadius;
+	Frame.HalfLength = Length * 0.5;
+	Frame.bCoriolis = bCoriolis;
+	return Frame;
+}
+
 bool ARotatingHabitat::ContainsPoint(const FVector& WorldLocation) const
 {
-	const FVector Local = GetHabitatTransform().InverseTransformPositionNoScale(WorldLocation);
-	if (FMath::Abs(Local.X) > Length * 0.5)
-	{
-		return false;
-	}
-	const double RadiusSq = Local.Y * Local.Y + Local.Z * Local.Z;
-	const double Outer = FloorRadius + BelowFloorDepth;
-	return RadiusSq <= Outer * Outer && RadiusSq >= CoreRadius * CoreRadius;
+	return GetFrame().Contains(WorldLocation);
 }
 
 double ARotatingHabitat::RadiusAt(const FVector& WorldLocation) const
 {
-	const FVector Local = GetHabitatTransform().InverseTransformPositionNoScale(WorldLocation);
-	return FMath::Sqrt(Local.Y * Local.Y + Local.Z * Local.Z);
+	return GetFrame().RadialOffset(WorldLocation).Size();
 }
 
 FVector ARotatingHabitat::UpAt(const FVector& WorldLocation) const
 {
-	const FVector Axis = GetAxisDirection();
-	const FVector Offset = WorldLocation - GetActorLocation();
-	return -(Offset - Axis * FVector::DotProduct(Offset, Axis)).GetSafeNormal();
+	return GetFrame().UpAt(WorldLocation);
 }
 
 FVector ARotatingHabitat::GravityAt(const FVector& WorldLocation) const
 {
-	// Centrifugal acceleration in the rotating frame: omega^2 times the offset from the axis.
-	const FVector Axis = GetAxisDirection();
-	const FVector Offset = WorldLocation - GetActorLocation();
-	const FVector Radial = Offset - Axis * FVector::DotProduct(Offset, Axis);
-	return Radial * (Omega * Omega);
+	return GetFrame().GravityAt(WorldLocation);
 }
 
 FVector ARotatingHabitat::CoriolisFor(const FVector& WorldVelocity) const
 {
-	if (!bCoriolis)
-	{
-		return FVector::ZeroVector;
-	}
 	// Velocity relative to the habitat, so a habitat carried by a moving actor carries its frame along.
-	const FVector Relative = WorldVelocity - GetVelocity();
-	return -2.0 * FVector::CrossProduct(GetSpinVector(), Relative);
+	return GetFrame().CoriolisFor(WorldVelocity);
 }
 
 FVector ARotatingHabitat::AccelerationAt(const FVector& WorldLocation, const FVector& WorldVelocity) const
 {
-	return GravityAt(WorldLocation) + CoriolisFor(WorldVelocity);
+	return GetFrame().AccelerationAt(WorldLocation, WorldVelocity);
 }
 
 FVector ARotatingHabitat::UnrolledToWorld(const FVector& UnrolledLocation) const
@@ -209,7 +207,8 @@ void ARotatingHabitat::AdoptPhysicsBodies()
 	{
 		UPrimitiveComponent* Prim = Hit.GetComponent();
 		AActor* Owner = Prim ? Prim->GetOwner() : nullptr;
-		if (!Owner || !Prim->IsSimulatingPhysics() || Owner->FindComponentByClass<URotatingHabitatPhysicsComponent>())
+		if (!Owner || !Prim->IsSimulatingPhysics() || Owner->FindComponentByClass<URotatingHabitatPhysicsComponent>()
+			|| IRotatingHabitatOwnGravity::AppliesOwnGravity(Owner))
 		{
 			continue;
 		}

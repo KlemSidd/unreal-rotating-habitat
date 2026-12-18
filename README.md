@@ -6,7 +6,7 @@
 Spin gravity for rotating space habitats: cylinders whose inside wall is the floor.
 
 Place a **Rotating Habitat** actor and set its radius and spin. Inside it:
-- Characters and physics bodies fall away from the spin axis.
+- Characters, physics bodies and Chaos wheeled vehicles fall away from the spin axis.
 - Gravity weakens toward the axis.
 - Anything moving feels Coriolis.
 
@@ -18,7 +18,8 @@ The habitat does not turn. Everything is computed in its rotating frame, the fra
 |---|---|
 | Engine | Unreal Engine 5.8 and 5.9 |
 | Platforms | Any platform the engine supports. CI builds on Linux. |
-| Modules | `RotatingHabitat` (Runtime) |
+| Modules | `RotatingHabitat` and `RotatingHabitatVehicles` (Runtime) |
+| Depends on | Chaos Vehicles plugin (enabled automatically) |
 | License | MIT |
 
 ## Install
@@ -48,7 +49,8 @@ You can also add it as a submodule. Then regenerate project files and build. The
 
    If a Blueprint derives from that character, open it and compile it once so it picks up the new component class.
 5. **Use the habitat player controller.** Set your game mode's **Player Controller Class** to `ARotatingHabitatPlayerController`, or derive from it.
-6. **Play.** Physics bodies inside the habitat are adopted automatically.
+6. **Vehicles.** In your vehicle Blueprint, replace the **Chaos Wheeled Vehicle Movement** component with **Rotating Habitat Wheeled Vehicle Movement**. Its settings are the same, so copy them across. See [Vehicles](#vehicles).
+7. **Play.** Physics bodies inside the habitat are adopted automatically.
 
 Outside every habitat, the movement component and the controller behave exactly like the engine's own. It is safe to use them project-wide.
 
@@ -60,6 +62,7 @@ Outside every habitat, the movement component and the controller behave exactly 
 | `URotatingHabitatMovementComponent` | Character movement inside a habitat. Covered below. |
 | `ARotatingHabitatPlayerController` | Look and aim are measured from the local floor, so walking around the habitat rolls the view with the floor and the horizon stays level. |
 | `URotatingHabitatPhysicsComponent` | Turns off engine gravity on an actor's simulating parts while they are inside a habitat, and applies habitat gravity and Coriolis instead. Habitats add it automatically (`bAutoAdoptPhysicsBodies`); add it yourself to be exact from the first frame. |
+| `URotatingHabitatVehicleMovementComponent` | A Chaos wheeled vehicle that drives on the habitat floor. Covered below. |
 | `ARotatingHabitatCharacter` | A `Character` that uses the movement component. Use it for NPCs and tests. |
 | `URotatingHabitatSubsystem` | Finds the habitat at a point. Where habitats nest, **Priority** wins, then the smaller habitat. |
 
@@ -70,6 +73,18 @@ Inside a habitat, `URotatingHabitatMovementComponent`:
 - Changes the character's weight when moving with or against the spin.
 
 Crossing into or out of a habitat blends gravity over `ZoneBlendTime`.
+
+### Vehicles
+
+`URotatingHabitatVehicleMovementComponent` is a drop-in replacement for the Chaos Wheeled Vehicle Movement component. Inside a habitat:
+- The chassis falls away from the axis and feels Coriolis. Driving with the spin presses the vehicle into the floor, and driving against it lightens it.
+- Suspension preload and tire load follow the local gravity, so grip is right at any floor gravity.
+- The arcade controls (target rotation and stabilize) work toward the local up instead of world Z.
+- The vehicle can sleep on the curved floor; the slope check uses the local up.
+
+Gravity is applied on the physics thread at every physics step, so it holds with substepping and async physics. The component turns off engine gravity on the chassis body and applies the level's gravity itself outside a habitat, so it behaves like the stock vehicle there. Habitats do not auto-adopt a vehicle that has this component.
+
+To build your own component that applies habitat gravity, implement `IRotatingHabitatOwnGravity` on it so habitats leave the actor alone. `ARotatingHabitat::GetFrame()` returns an `FRotatingHabitatFrame`, a copy of the habitat's numbers that is safe to read on the physics thread.
 
 ### Habitat settings
 
@@ -115,8 +130,12 @@ The tests check this against exact answers. In the non-rotating frame a free bod
 |---|---|---|
 | Character jumps straight up at 20 m/s | lands 1049.0 cm spinward | 1049.6 cm |
 | Box dropped from 30 m | lands 488–494 cm antispinward | 499.6 cm |
+| Vehicle rolling at 15 m/s with the spin | tire load 1.326 × weight, 1.0004 of exact | m (ωr + v)² / r |
+| Vehicle rolling at 15 m/s against the spin | tire load 0.720 × weight, 1.0008 of exact | m (ωr − v)² / r |
 
-Characters integrate Coriolis inside the movement step and match to within 0.1%. Physics bodies get their force once per frame, so they lag by a percent or two.
+Characters integrate Coriolis inside the movement step and match to within 0.1%. Physics bodies get their force once per frame, so they lag by a percent or two. Vehicles get theirs on the physics thread at every step.
+
+At rest, a vehicle in a habitat in a zero-g level reports the same tire load per unit weight as the stock Chaos vehicle on a flat floor in Earth gravity, within 0.5%. The vehicle tests use boxes, not skeletal meshes, so they switch on the engine's force-based suspension (`p.Vehicle.DisableConstraintSuspension`), because the engine builds its constraint suspension only for a skeletal mesh with a physics asset. Both kinds push along the vehicle's own up.
 
 ## Running the tests
 
@@ -135,7 +154,8 @@ In the editor, the same tests are under Tools > Session Frontend > Automation. F
 
 - **Navigation mesh.** Unreal's navmesh is built for a Z-up world, so AI pathing on a curved floor needs another approach. Options are planning paths in unrolled coordinates and mapping them, or lane-based navigation such as ZoneGraph.
 - **AI-controlled characters** should rotate with `bOrientRotationToMovement`, which is gravity-aware in the engine, rather than controller yaw.
-- **Chaos vehicles** use the world gravity direction.
+- **Vehicles** need the habitat vehicle component. A stock Chaos vehicle inside a habitat is adopted like any physics body: it falls the right way, but its suspension preload and arcade controls still assume world gravity.
+- **Vehicle aerofoils** (wings and spoilers on Chaos vehicles) read air density from world Z altitude, not height above the floor.
 - **Moving habitats.** A habitat carried by a moving actor uses the habitat actor's velocity for Coriolis. The carrier's acceleration is not modelled.
 - **Lighting.** A single directional light cannot light the inside of a cylinder evenly. That is outside this plugin.
 

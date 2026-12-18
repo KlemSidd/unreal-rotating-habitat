@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+- `RotatingHabitatVehicles` module with `URotatingHabitatVehicleMovementComponent`, a drop-in Chaos wheeled vehicle movement component for habitat floors. It applies habitat gravity and Coriolis on the physics thread every step, preloads the suspension for the local gravity, and aligns the target-rotation and stabilize controls and the sleep slope check to the local up. The plugin now depends on the Chaos Vehicles plugin.
+- `FRotatingHabitatFrame` and `ARotatingHabitat::GetFrame()`: a habitat's numbers as plain values, safe to read on the physics thread.
+- `IRotatingHabitatOwnGravity`: components that apply habitat gravity themselves implement it; habitats then do not adopt their actor.
+- Automation tests for vehicles: resting load, rolling with and against the spin against the exact answer, and level gravity outside a habitat.
+
 ## [0.1.0] - 2026-12-18
 
 ### Added
