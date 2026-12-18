@@ -30,24 +30,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Plugin descriptor
-        run: python3 Tools/ci/check_uplugin.py
+      - name: Install clang-format
+        run: pip install clang-format==18.1.8
 
-      - name: clang-format
-        run: |
-          pip install clang-format==18.1.8
-          git ls-files '*.h' '*.cpp' | xargs clang-format --dry-run --Werror
-
-      - name: License headers
-        run: |
-          missing=0
-          for f in $(git ls-files '*.h' '*.cpp' '*.cs'); do
-            if ! head -n 1 "$f" | grep -q "MIT License"; then echo "missing license header: $f"; missing=1; fi
-          done
-          exit $missing
-
-      - name: shellcheck
-        run: shellcheck Tools/ci/*.sh
+      - name: Engine-free checks
+        run: bash Tools/ci/check.sh
 
   engine-access:
     # Epic's engine images are private to GitHub accounts linked to an Epic Games

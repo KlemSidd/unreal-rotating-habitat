@@ -14,14 +14,16 @@ Issues and pull requests are welcome.
 
    In the editor, the same tests are under Tools > Session Frontend > Automation. Filter on `RotatingHabitat`.
 
-2. **Format the C++.**
+2. **Run the engine-free checks.**
 
    ```
    pip install clang-format==18.1.8
-   clang-format -i $(git ls-files '*.h' '*.cpp')
+   bash Tools/ci/check.sh
    ```
 
-   The style is Epic's coding standard: tabs, Allman braces, and the `U`/`A`/`F`/`E` type prefixes. CI rejects unformatted code.
+   Install the pinned `clang-format` once. `shellcheck` must be on your `PATH`. This is the same command the no-engine CI job runs. It checks the plugin descriptor, the Unreal source rules, license headers, formatting and the shell scripts. It does not compile the plugin, so it does not replace step 1.
+
+   The style is Epic's coding standard: tabs, Allman braces, and the `U`/`A`/`F`/`E` type prefixes. To fix formatting, run `clang-format -i $(git ls-files '*.h' '*.cpp')`.
 
 3. **Add a test** for any change in behaviour. Where a physics result has an exact answer, test against it: see `Source/RotatingHabitat/Private/Tests`.
 
@@ -43,8 +45,9 @@ This plugin is physics for rotating habitats: gravity, Coriolis, character movem
 
 `.github/workflows/ci.yml` runs on every push to `main` and on every pull request. It has two parts:
 
-- **Checks with no engine.** These always run:
+- **Checks with no engine.** These always run, through `Tools/ci/check.sh`:
   - the plugin descriptor;
+  - the Unreal source rules in `Tools/ci/check_source.py`;
   - `clang-format`;
   - license headers;
   - `shellcheck`.
