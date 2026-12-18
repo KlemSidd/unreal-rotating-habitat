@@ -14,14 +14,16 @@ Issues and pull requests are welcome.
 
    In the editor, the same tests are under Tools > Session Frontend > Automation. Filter on `RotatingHabitat`.
 
-2. **Format the C++.**
+2. **Run the engine-free checks.**
 
    ```
    pip install clang-format==18.1.8
-   clang-format -i $(git ls-files '*.h' '*.cpp')
+   bash Tools/ci/check.sh
    ```
 
-   The style is Epic's coding standard: tabs, Allman braces, and the `U`/`A`/`F`/`E` type prefixes. CI rejects unformatted code.
+   Install the pinned `clang-format` once. `shellcheck` must be on your `PATH`. This is the same command the no-engine CI job runs. It checks the plugin descriptor, the Unreal source rules, license headers, formatting and the shell scripts. It does not compile the plugin, so it does not replace step 1.
+
+   The style is Epic's coding standard: tabs, Allman braces, and the `U`/`A`/`F`/`E` type prefixes. To fix formatting, run `clang-format -i $(git ls-files '*.h' '*.cpp')`.
 
 3. **Add a test** for any change in behaviour. Where a physics result has an exact answer, test against it: see `Source/RotatingHabitat/Private/Tests`.
 
@@ -43,8 +45,9 @@ This plugin is physics for rotating habitats: gravity, Coriolis, character movem
 
 `.github/workflows/ci.yml` runs on every push to `main` and on every pull request. It has two parts:
 
-- **Checks with no engine.** These always run:
+- **Checks with no engine.** These always run, through `Tools/ci/check.sh`:
   - the plugin descriptor;
+  - the Unreal source rules in `Tools/ci/check_source.py`;
   - `clang-format`;
   - license headers;
   - `shellcheck`.
@@ -58,6 +61,8 @@ Epic's container images are only available to GitHub accounts linked to an Epic 
 | `EPIC_GHCR_TOKEN` | a classic personal access token from that account with the `read:packages` scope |
 
 If the secrets are missing, which is always the case for pull requests from forks, the engine job is skipped with a notice. The image tags default to `dev-slim-5.8` and `dev-slim-5.9`. Override them with the repository variables `UE_IMAGE_5_8` and `UE_IMAGE_5_9`.
+
+`BuildPlugin` runs with `-StrictIncludes` (no unity build, no precompiled headers), so a missing include fails the build. Both modules set shadow-variable and undefined-identifier warnings to errors. Unsafe-cast warnings stay warnings, because making them errors fails the build on Chaos headers. The script then fails if a deprecation or unsafe-cast diagnostic is attributed to a file under `Source/RotatingHabitat`. The same diagnostic in an engine header does not fail it.
 
 ## Releases
 

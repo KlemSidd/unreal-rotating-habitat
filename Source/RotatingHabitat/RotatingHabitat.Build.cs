@@ -8,6 +8,9 @@ public class RotatingHabitat : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		IWYUSupport = IWYUSupport.Full;
+		CppCompileWarningSettings.ShadowVariableWarningLevel = WarningLevel.Error;
+		CppCompileWarningSettings.UndefinedIdentifierWarningLevel = WarningLevel.Error;
+		CppCompileWarningSettings.UnsafeTypeCastWarningLevel = WarningLevel.Warning;
 
 		PublicDependencyModuleNames.AddRange(new string[]
 		{

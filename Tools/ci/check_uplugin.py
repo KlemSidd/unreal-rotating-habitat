@@ -5,6 +5,8 @@
 - VersionName is semantic (x.y.z) and matches the newest CHANGELOG release
 - no EngineVersion pin, so one source tree loads in every supported engine
 - every module listed has Source/<Module>/<Module>.Build.cs, and vice versa
+- no game content, not experimental, Runtime modules in the Default loading phase
+- ChaosVehiclesPlugin is a required plugin
 """
 
 import json
@@ -33,6 +35,17 @@ def main() -> int:
     on_disk = {p.parent.name for p in (ROOT / "Source").glob("*/*.Build.cs")}
     if listed != on_disk:
         errors.append(f"modules in .uplugin {sorted(listed)} differ from Source/ {sorted(on_disk)}")
+    if plugin.get("CanContainContent") is not False:
+        errors.append("CanContainContent must be false: this plugin holds no game content")
+    if plugin.get("IsExperimentalVersion") is not False:
+        errors.append("IsExperimentalVersion must be false")
+    for module in plugin.get("Modules", []):
+        if module.get("Type") != "Runtime":
+            errors.append(f"module {module.get('Name')} Type must be Runtime")
+        if module.get("LoadingPhase") != "Default":
+            errors.append(f"module {module.get('Name')} LoadingPhase must be Default")
+    if not any(p.get("Name") == "ChaosVehiclesPlugin" and p.get("Enabled") is True for p in plugin.get("Plugins", [])):
+        errors.append("Plugins must enable ChaosVehiclesPlugin")
     for error in errors:
         print("error:", error)
     if not errors:

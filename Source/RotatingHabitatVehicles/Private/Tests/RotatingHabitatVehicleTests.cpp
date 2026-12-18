@@ -229,11 +229,10 @@ double FloorPush(double Mass, double Omega, double R, double V)
 }
 } // namespace RotatingHabitatVehicleTests
 
-using namespace RotatingHabitatVehicleTests;
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatVehicleRestTest, "RotatingHabitat.Vehicle.Rest", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatVehicleRestTest, "RotatingHabitat.Vehicle.Rest", RotatingHabitatVehicleTests::Flags)
 bool FRotatingHabitatVehicleRestTest::RunTest(const FString& Parameters)
 {
+	using namespace RotatingHabitatVehicleTests;
 	const double Stock = StockLoadPerWeight(*this, 0.5f);
 	FVehicleScene Scene;
 	if (!Scene.Init(*this, 0.0f))
@@ -278,9 +277,10 @@ bool FRotatingHabitatVehicleRestTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatVehicleCoriolisTest, "RotatingHabitat.Vehicle.Coriolis", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatVehicleCoriolisTest, "RotatingHabitat.Vehicle.Coriolis", RotatingHabitatVehicleTests::Flags)
 bool FRotatingHabitatVehicleCoriolisTest::RunTest(const FString& Parameters)
 {
+	using namespace RotatingHabitatVehicleTests;
 	FVehicleScene Scene;
 	if (!Scene.Init(*this, 0.0f))
 	{
@@ -341,9 +341,10 @@ bool FRotatingHabitatVehicleCoriolisTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatVehicleOutsideTest, "RotatingHabitat.Vehicle.LevelGravityOutside", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatVehicleOutsideTest, "RotatingHabitat.Vehicle.LevelGravityOutside", RotatingHabitatVehicleTests::Flags)
 bool FRotatingHabitatVehicleOutsideTest::RunTest(const FString& Parameters)
 {
+	using namespace RotatingHabitatVehicleTests;
 	// Outside every habitat the vehicle applies the level's own gravity itself.
 	FVehicleScene Scene;
 	if (!Scene.Init(*this, -980.0f))
