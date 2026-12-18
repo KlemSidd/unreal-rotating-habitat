@@ -4,6 +4,7 @@
 
 #include "Components/PrimitiveComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "RotatingHabitatOwnGravity.h"
 #include "RotatingHabitatSubsystem.h"
 #include "GameFramework/Actor.h"
 #include "RotatingHabitat.h"
@@ -22,6 +23,20 @@ void URotatingHabitatPhysicsComponent::TickComponent(float DeltaTime, ELevelTick
 	AActor* Owner = GetOwner();
 	if (!Owner)
 	{
+		return;
+	}
+	if (IRotatingHabitatOwnGravity::AppliesOwnGravity(Owner))
+	{
+		// Something else on this actor (a vehicle, say) applies habitat gravity already.
+		for (auto It = Taken.CreateIterator(); It; ++It)
+		{
+			if (UPrimitiveComponent* Prim = It.Key().Get())
+			{
+				Prim->SetEnableGravity(It.Value().bHadGravity);
+			}
+			It.RemoveCurrent();
+		}
+		LastHabitat = nullptr;
 		return;
 	}
 	TInlineComponentArray<UPrimitiveComponent*> Prims(Owner);

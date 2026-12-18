@@ -143,11 +143,10 @@ struct FHabitatScene
 };
 } // namespace RotatingHabitatTests
 
-using namespace RotatingHabitatTests;
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatSpinTest, "RotatingHabitat.Spin", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatSpinTest, "RotatingHabitat.Spin", RotatingHabitatTests::Flags)
 bool FRotatingHabitatSpinTest::RunTest(const FString& Parameters)
 {
+	using namespace RotatingHabitatTests;
 	FHabitatScene Scene;
 	if (!Scene.Init(*this, true))
 	{
@@ -167,9 +166,10 @@ bool FRotatingHabitatSpinTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatGravityFieldTest, "RotatingHabitat.GravityField", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatGravityFieldTest, "RotatingHabitat.GravityField", RotatingHabitatTests::Flags)
 bool FRotatingHabitatGravityFieldTest::RunTest(const FString& Parameters)
 {
+	using namespace RotatingHabitatTests;
 	FHabitatScene Scene;
 	if (!Scene.Init(*this, true))
 	{
@@ -197,9 +197,10 @@ bool FRotatingHabitatGravityFieldTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatUnrolledTest, "RotatingHabitat.Unrolled", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatUnrolledTest, "RotatingHabitat.Unrolled", RotatingHabitatTests::Flags)
 bool FRotatingHabitatUnrolledTest::RunTest(const FString& Parameters)
 {
+	using namespace RotatingHabitatTests;
 	FHabitatScene Scene;
 	if (!Scene.Init(*this, true))
 	{
@@ -228,9 +229,10 @@ bool FRotatingHabitatUnrolledTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatContainsTest, "RotatingHabitat.Contains", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatContainsTest, "RotatingHabitat.Contains", RotatingHabitatTests::Flags)
 bool FRotatingHabitatContainsTest::RunTest(const FString& Parameters)
 {
+	using namespace RotatingHabitatTests;
 	FHabitatScene Scene;
 	if (!Scene.Init(*this, true))
 	{
@@ -259,9 +261,10 @@ bool FRotatingHabitatContainsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatCharacterTest, "RotatingHabitat.Character", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatCharacterTest, "RotatingHabitat.Character", RotatingHabitatTests::Flags)
 bool FRotatingHabitatCharacterTest::RunTest(const FString& Parameters)
 {
+	using namespace RotatingHabitatTests;
 	FHabitatScene Scene;
 	if (!Scene.Init(*this, true))
 	{
@@ -303,9 +306,10 @@ bool FRotatingHabitatCharacterTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatPhysicsDropTest, "RotatingHabitat.PhysicsDrop", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatPhysicsDropTest, "RotatingHabitat.PhysicsDrop", RotatingHabitatTests::Flags)
 bool FRotatingHabitatPhysicsDropTest::RunTest(const FString& Parameters)
 {
+	using namespace RotatingHabitatTests;
 	FHabitatScene Scene;
 	if (!Scene.Init(*this, true))
 	{
@@ -359,9 +363,10 @@ bool FRotatingHabitatPhysicsDropTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatLevelGravityTest, "RotatingHabitat.LevelGravityOutside", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatLevelGravityTest, "RotatingHabitat.LevelGravityOutside", RotatingHabitatTests::Flags)
 bool FRotatingHabitatLevelGravityTest::RunTest(const FString& Parameters)
 {
+	using namespace RotatingHabitatTests;
 	FHabitatScene Scene;
 	if (!Scene.Init(*this, false))
 	{
@@ -379,9 +384,10 @@ bool FRotatingHabitatLevelGravityTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatPlayerViewTest, "RotatingHabitat.PlayerView", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRotatingHabitatPlayerViewTest, "RotatingHabitat.PlayerView", RotatingHabitatTests::Flags)
 bool FRotatingHabitatPlayerViewTest::RunTest(const FString& Parameters)
 {
+	using namespace RotatingHabitatTests;
 	FHabitatScene Scene;
 	if (!Scene.Init(*this, true))
 	{
