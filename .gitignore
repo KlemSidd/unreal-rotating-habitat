@@ -1,0 +1,22 @@
+# Unreal build output (rebuilt on every machine)
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+
+# IDE and project files
+.vs/
+.vscode/
+.idea/
+*.sln
+*.code-workspace
+*.xcworkspace
+*.xcodeproj
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db

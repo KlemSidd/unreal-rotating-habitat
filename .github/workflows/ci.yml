@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      EPIC_GHCR_USER:
+        required: false
+      EPIC_GHCR_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Checks (no engine)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Plugin descriptor
+        run: python3 Tools/ci/check_uplugin.py
+
+      - name: clang-format
+        run: |
+          pip install clang-format==18.1.8
+          git ls-files '*.h' '*.cpp' | xargs clang-format --dry-run --Werror
+
+      - name: License headers
+        run: |
+          missing=0
+          for f in $(git ls-files '*.h' '*.cpp' '*.cs'); do
+            if ! head -n 1 "$f" | grep -q "MIT License"; then echo "missing license header: $f"; missing=1; fi
+          done
+          exit $missing
+
+      - name: shellcheck
+        run: shellcheck Tools/ci/*.sh
+
+  engine-access:
+    # Epic's engine images are private to GitHub accounts linked to an Epic Games
+    # account. Without the secrets (forks, or before they are set) the engine job
+    # is skipped with a notice instead of failing.
+    name: Engine image access
+    runs-on: ubuntu-latest
+    outputs:
+      available: ${{ steps.check.outputs.available }}
+    steps:
+      - id: check
+        env:
+          TOKEN: ${{ secrets.EPIC_GHCR_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Engine build skipped::Set EPIC_GHCR_USER and EPIC_GHCR_TOKEN to build and test against Unreal Engine. See CONTRIBUTING.md."
+          fi
+
+  unreal:
+    name: UE ${{ matrix.ue }} build and test
+    needs: [checks, engine-access]
+    if: needs.engine-access.outputs.available == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        ue: ["5.8", "5.9"]
+    env:
+      # Override the image per version with repository variables UE_IMAGE_5_8 / UE_IMAGE_5_9.
+      IMAGE: ${{ matrix.ue == '5.8' && (vars.UE_IMAGE_5_8 || 'ghcr.io/epicgames/unreal-engine:dev-slim-5.8') || (vars.UE_IMAGE_5_9 || 'ghcr.io/epicgames/unreal-engine:dev-slim-5.9') }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space for the engine image
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost /usr/local/.ghcup
+          sudo docker system prune -af
+          df -h /
+
+      - name: Log in to the Epic engine registry
+        env:
+          EPIC_GHCR_USER: ${{ secrets.EPIC_GHCR_USER }}
+          EPIC_GHCR_TOKEN: ${{ secrets.EPIC_GHCR_TOKEN }}
+        run: echo "$EPIC_GHCR_TOKEN" | docker login ghcr.io -u "$EPIC_GHCR_USER" --password-stdin
+
+      - name: Pull ${{ env.IMAGE }}
+        run: docker pull "$IMAGE"
+
+      - name: Build and test
+        run: |
+          mkdir -p "$RUNNER_TEMP/work"
+          chmod 777 "$RUNNER_TEMP/work"
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/plugin:ro" \
+            -v "$RUNNER_TEMP/work:/work" \
+            "$IMAGE" \
+            bash /plugin/Tools/ci/build_and_test.sh /home/ue4/UnrealEngine /work
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: automation-report-ue${{ matrix.ue }}
+          path: |
+            ${{ runner.temp }}/work/Report
+            ${{ runner.temp }}/work/HostProject/Saved/Logs
+          if-no-files-found: ignore

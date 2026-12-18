@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "Rotating Habitat",
+	"Description": "Spin gravity for rotating space habitats. Inside a Rotating Habitat actor, characters and physics bodies fall away from the spin axis, with gravity that weakens toward the axis and Coriolis on anything moving. The habitat itself stays still.",
+	"Category": "Physics",
+	"CreatedBy": "KlemSidd",
+	"CreatedByURL": "https://github.com/KlemSidd",
+	"DocsURL": "https://github.com/KlemSidd/unreal-rotating-habitat#readme",
+	"SupportURL": "https://github.com/KlemSidd/unreal-rotating-habitat/issues",
+	"CanContainContent": false,
+	"IsBetaVersion": true,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "RotatingHabitat",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}
