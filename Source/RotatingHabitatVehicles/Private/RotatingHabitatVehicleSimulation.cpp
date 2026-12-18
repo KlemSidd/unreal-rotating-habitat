@@ -41,7 +41,7 @@ void FRotatingHabitatVehicleSimulation::PreloadSprings(double GravityStrength)
 			Config = Spring.Setup();
 			Spring.SetupPtr = &Config;
 		}
-		Config.RestingForce = SprungMasses[Index] * GravityStrength;
+		Config.RestingForce = SprungMasses[Index] * static_cast<float>(GravityStrength);
 	}
 }
 

@@ -48,7 +48,7 @@ public:
 				continue;
 			}
 			FPrimitiveDrawInterface* PDI = Collector.GetPDI(ViewIndex);
-			const uint8 Depth = GetDepthPriorityGroup(Views[ViewIndex]);
+			const uint8 Depth = static_cast<uint8>(GetDepthPriorityGroup(Views[ViewIndex]));
 			// DrawWireCylinder's Z argument is the cylinder axis: the habitat's X.
 			DrawWireCylinder(PDI, Base, Y, Z, X, FloorColor, FloorRadius, HalfLength, 64, Depth, 4.0f);
 			// Rings every tenth of the length show the floor curving overhead.

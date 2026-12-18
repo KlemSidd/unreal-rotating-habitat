@@ -62,6 +62,8 @@ Epic's container images are only available to GitHub accounts linked to an Epic 
 
 If the secrets are missing, which is always the case for pull requests from forks, the engine job is skipped with a notice. The image tags default to `dev-slim-5.8` and `dev-slim-5.9`. Override them with the repository variables `UE_IMAGE_5_8` and `UE_IMAGE_5_9`.
 
+`BuildPlugin` runs with `-StrictIncludes` (no unity build, no precompiled headers), so a missing include fails the build. Both modules set shadow-variable and undefined-identifier warnings to errors. Unsafe-cast warnings stay warnings, because making them errors fails the build on Chaos headers. The script then fails if a deprecation or unsafe-cast diagnostic is attributed to a file under `Source/RotatingHabitat`. The same diagnostic in an engine header does not fail it.
+
 ## Releases
 
 1. Move the `[Unreleased]` entries in `CHANGELOG.md` under a new version heading.

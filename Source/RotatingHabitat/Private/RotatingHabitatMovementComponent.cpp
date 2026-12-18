@@ -109,7 +109,7 @@ float URotatingHabitatMovementComponent::GetGravityZ() const
 		return Super::GetGravityZ();
 	}
 	// The engine reads gravity as a signed strength along GetGravityDirection(); negative pulls down.
-	return -LastGravity.Size();
+	return -static_cast<float>(LastGravity.Size());
 }
 
 FVector URotatingHabitatMovementComponent::NewFallVelocity(const FVector& InitialVelocity, const FVector& Gravity, float DeltaTime) const
